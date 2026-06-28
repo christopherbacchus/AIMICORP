@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>AIMI Superday · Workspace Simulation | Healthcare Analytics Track</title>
+  <meta name="description" content="Enterprise-grade simulation for AIMI Superday: roadmap builder, AI copilot, stakeholder inbox, and structured decision analysis.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg:        oklch(0.17 0.014 252);
+      --bg-card:   oklch(0.21 0.016 252);
+      --bg-raised: oklch(0.25 0.018 252);
+      --border:    oklch(0.30 0.018 252);
+      --border-hi: oklch(0.38 0.022 252);
+      --fg:        oklch(0.95 0.005 252);
+      --fg-muted:  oklch(0.62 0.018 252);
+      --fg-dim:    oklch(0.44 0.014 252);
+      --accent:    oklch(0.70 0.19 252);
+      --accent-lo: oklch(0.70 0.19 252 / 0.12);
+      --green:     oklch(0.72 0.16 155);
+      --green-lo:  oklch(0.72 0.16 155 / 0.12);
+      --amber:     oklch(0.78 0.16 75);
+      --amber-lo:  oklch(0.78 0.16 75 / 0.12);
+      --red:       oklch(0.68 0.22 25);
+      --red-lo:    oklch(0.68 0.22 25 / 0.12);
+      --mono: 'IBM Plex Mono', monospace;
+      --sans: 'IBM Plex Sans', system-ui, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--sans);
+      height: 100vh;
+      overflow: hidden;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 8px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--border-hi); }
+
+    textarea, input {
+      font-family: var(--sans);
+      font-size: 13px;
+      color: var(--fg);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      outline: none;
+      resize: none;
+      width: 100%;
+      transition: border-color 0.15s;
+    }
+    textarea:focus, input:focus { border-color: var(--accent); }
+
+    button {
+      cursor: pointer;
+      font-family: var(--sans);
+      font-size: 13px;
+      transition: opacity 0.12s, background 0.12s;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    @keyframes pulse-soft  { 0%,100%{opacity:1}50%{opacity:0.5} }
+    @keyframes slide-in    { from{opacity:0;transform:translateX(6px)}to{opacity:1;transform:none} }
+    @keyframes fade-up     { from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none} }
+    @keyframes shake       { 0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)} }
+
+    .pulse  { animation: pulse-soft 2s ease-in-out infinite; }
+    .slide-in { animation: slide-in 0.2s ease-out; }
+    .fade-up  { animation: fade-up 0.25s ease-out; }
+
+    #app-root      { display:flex; height:100vh; width:100vw; overflow:hidden; }
+    #sidebar       { width:272px; flex-shrink:0; display:flex; flex-direction:column; border-right:1px solid var(--border); background:var(--bg-card); overflow:hidden; }
+    #main          { flex:1; min-width:0; display:flex; flex-direction:column; }
+    #main-header   { height:52px; flex-shrink:0; display:flex; align-items:center; justify-content:space-between; padding:0 20px; border-bottom:1px solid var(--border); background:var(--bg-card); gap:12px; }
+    #main-body     { flex:1; min-height:0; display:grid; grid-template-columns:1fr 400px; gap:16px; padding:16px; overflow:hidden; }
+    #left-panel    { min-width:0; overflow-y:auto; padding-right:4px; }
+    #right-panel   { display:flex; flex-direction:column; gap:12px; min-height:0; overflow:hidden; }
+
+    .sb-logo       { display:flex; align-items:center; gap:10px; padding:14px 16px; border-bottom:1px solid var(--border); flex-shrink:0; }
+    .sb-logo-mark  { width:32px; height:32px; border-radius:8px; background:linear-gradient(135deg, var(--accent), oklch(0.72 0.15 230)); display:grid; place-items:center; font-weight:700; font-size:14px; color:var(--bg); flex-shrink:0; }
+    .sb-objective  { padding:12px 16px; border-bottom:1px solid var(--border); flex-shrink:0; }
+    .sb-label      { font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.08em; color:var(--fg-muted); }
+    .sb-nav        { padding:8px; flex-shrink:0; }
+    .sb-nav-btn    { display:flex; align-items:center; gap:10px; width:100%; padding:8px 10px; border-radius:8px; font-size:13px; color:var(--fg-muted); transition:background 0.12s, color 0.12s; }
+    .sb-nav-btn:hover { background:var(--bg-raised); color:var(--fg); }
+    .sb-nav-btn.active { background:var(--bg-raised); color:var(--fg); }
+    .sb-nav-btn.active svg { color:var(--accent); }
+    .badge         { min-width:18px; height:18px; padding:0 5px; border-radius:20px; background:var(--accent); color:var(--bg); font-size:10px; font-weight:700; display:grid; place-items:center; font-family:var(--mono); }
+    .sb-phases     { padding:12px 16px; border-top:1px solid var(--border); flex-shrink:0; }
+    .phase-item    { display:flex; align-items:center; gap:8px; padding:6px 8px; border-radius:6px; font-size:12px; }
+    .phase-item.active { background:var(--bg-raised); }
+    .phase-dot-active { color:var(--accent); }
+    .sb-timeline   { flex:1; overflow-y:auto; padding:12px 16px; border-top:1px solid var(--border); min-height:0; }
+    .tl-item       { display:flex; gap:10px; padding-left:10px; position:relative; margin-bottom:14px; }
+    .tl-dot        { position:absolute; left:0; top:5px; width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+
+    .card          { border:1px solid var(--border); border-radius:12px; background:var(--bg-card); }
+    .card-header   { padding:14px 18px; border-bottom:1px solid var(--border); }
+    .card-body     { padding:16px 18px; }
+
+    .metric-card   { flex:1; border:1px solid var(--border); border-radius:10px; background:var(--bg-card); padding:14px 16px; }
+    .metric-val    { font-family:var(--mono); font-size:22px; font-weight:600; margin-top:4px; }
+    .metric-delta  { display:flex; align-items:center; gap:4px; font-size:11px; margin-top:3px; }
+
+    .data-table    { width:100%; border-collapse:collapse; font-size:13px; }
+    .data-table th { font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--fg-muted); padding:8px 10px; text-align:left; border-bottom:1px solid var(--border); }
+    .data-table td { padding:10px 10px; border-bottom:1px solid var(--border); }
+    .data-table tr:last-child td { border-bottom:none; }
+
+    .progress-bar  { height:5px; border-radius:99px; background:var(--bg-raised); overflow:hidden; }
+    .progress-fill { height:100%; border-radius:99px; transition:width 0.3s; }
+
+    .claim-card    { border:1px solid oklch(0.78 0.16 75 / 0.35); border-radius:10px; background:var(--amber-lo); padding:14px 16px; margin-top:16px; }
+
+    .checklist-item { display:flex; align-items:center; gap:10px; border:1px solid var(--border); border-radius:8px; padding:10px 14px; }
+    .check-circle  { width:20px; height:20px; border-radius:50%; border:1.5px solid var(--border); display:grid; place-items:center; flex-shrink:0; transition:background 0.15s, border-color 0.15s; }
+    .check-circle.done { border-color:var(--green); background:var(--green-lo); color:var(--green); }
+
+    #copilot       { display:flex; flex-direction:column; border:1px solid var(--border); border-radius:12px; background:var(--bg-card); overflow:hidden; transition:height 0.2s ease; }
+    .copilot-msg   { max-width:82%; border-radius:10px; padding:9px 12px; font-size:13px; line-height:1.55; }
+    .copilot-msg.user { background:var(--accent); color:var(--bg); align-self:flex-end; }
+    .copilot-msg.ai   { background:var(--bg-raised); }
+    .model-chip    { display:inline-flex; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:600; cursor:pointer; transition:background 0.12s, color 0.12s; }
+    .model-chip.active { background:var(--accent); color:var(--bg); }
+    .model-chip:not(.active) { background:var(--bg-raised); color:var(--fg-muted); }
+    .api-key-row   { display:flex; align-items:center; gap:8px; padding:8px 12px; border-bottom:1px solid var(--border); background:var(--bg); flex-shrink:0; }
+    .api-key-row input { flex:1; min-width:0; height:30px; font-family:var(--mono); font-size:11px; padding:6px 8px; }
+    .api-key-status { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; white-space:nowrap; }
+
+    .inbox-list-item { display:flex; gap:10px; width:100%; padding:12px 14px; text-align:left; border-bottom:1px solid var(--border); transition:background 0.1s; }
+    .inbox-list-item:hover { background:var(--bg-raised); }
+    .inbox-list-item.active { background:var(--bg-raised); }
+    .avatar        { width:32px; height:32px; border-radius:50%; display:grid; place-items:center; font-size:11px; font-weight:700; flex-shrink:0; }
+
+    #roadmap-svg   { width:100%; cursor:default; user-select:none; }
+    .rm-node       { cursor:grab; }
+    .rm-node:active { cursor:grabbing; }
+    .rm-node rect  { transition:filter 0.12s; }
+    .rm-node:hover rect { filter:brightness(1.15); }
+
+    .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.55); display:grid; place-items:center; z-index:100; backdrop-filter:blur(3px); }
+    .modal-box     { background:var(--bg-card); border:1px solid var(--border-hi); border-radius:14px; padding:24px; max-width:420px; width:calc(100% - 32px); animation:fade-up 0.2s ease-out; }
+
+    .warning-banner { display:flex; align-items:center; gap:8px; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:500; }
+
+    .deliverables-full { display:flex; flex-direction:column; gap:16px; }
+
+    .ref-item      { display:flex; align-items:center; gap:14px; padding:12px 18px; border-bottom:1px solid var(--border); }
+    .ref-item:last-child { border-bottom:none; }
+    .ref-icon      { width:36px; height:36px; border-radius:8px; background:var(--bg-raised); display:grid; place-items:center; flex-shrink:0; font-size:16px; }
+
+    .phase-progress { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--fg-muted); }
+    .phase-pip     { width:6px; height:6px; border-radius:50%; }
+
+    .track-shell    { display:flex; min-height:100vh; width:100vw; align-items:center; justify-content:center; padding:32px; background:radial-gradient(circle at 20% 20%, oklch(0.70 0.19 252 / 0.12), transparent 34%), var(--bg); overflow:auto; }
+    .track-grid     { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:20px; }
+    .track-option   { text-align:left; border:1px solid var(--border); border-radius:12px; background:var(--bg-card); padding:18px; transition:border-color 0.12s, background 0.12s, transform 0.12s; }
+    .track-option:hover { border-color:var(--accent); background:var(--bg-raised); transform:translateY(-1px); }
+    .phase-nav-btn  { display:flex; align-items:center; gap:6px; padding:5px 10px; border-radius:6px; border:1px solid var(--border); background:var(--bg-raised); color:var(--fg-muted); font-size:12px; font-weight:500; }
+    .phase-nav-btn:not(:disabled):hover { color:var(--fg); border-color:var(--border-hi); }
+
+    .scroll { overflow-y:auto; }
+    .autoresize { overflow:hidden; }
+
+    svg { display:block; }
+  </style>
+</head>
+<body>
+<div id="app-root"></div>
+
+<script>
+'use strict';
+
+/* ═══════════════════════════════════════════════════════════════
+   ICONS
+   ═══════════════════════════════════════════════════════════════ */
+const ICONS = {
+  layout: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>',
+  inbox: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M4 9h16"/><path d="M9 9v11"/></svg>',
+  deliverable: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>',
+  reference: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+  roadmap: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="6" r="3"/><circle cx="19" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><path d="M7.5 7.5L10 15"/><path d="M16.5 7.5L14 15"/></svg>',
+  clock: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>',
+  alert: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>',
+  check: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>',
+  chevL: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>',
+  chevR: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>',
+  send: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>',
+  spark: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/></svg>',
+  dot: '<svg width="8" height="8" viewBox="0 0 8 8"><circle cx="4" cy="4" r="3" fill="currentColor"/></svg>'
+};
+
+function icon(name) { return ICONS[name] || ''; }
+
+/* ═══════════════════════════════════════════════════════════════
+   DATA
+   ═══════════════════════════════════════════════════════════════ */
+const TRACKS = [
+  {
+    id: 'healthcare',
+    name: 'Healthcare Analytics',
+    subtitle: 'Data & Insights',
+    emoji: '🏥',
+    color: 'oklch(0.72 0.16 155)',
+    objective: 'Investigate rising 30-day readmissions across a 12-hospital network before a funding reallocation decision. You have aggregated data only — no patient-level identifiers.',
+    client: 'Regional Health Network · VP Clinical Operations',
+    deliverablePrompt: 'Draft a readmission analysis memo with three prioritized root-cause hypotheses, a 72-hour action plan, and a meta-note on how you used AI.',
+    references: [
+      { title: 'CMS Readmission Benchmarks 2025', type: 'PDF', size: '2.4 MB' },
+      { title: 'Network Quality Dashboard (aggregated)', type: 'XLSX', size: '890 KB' },
+      { title: 'Prior Interventions Summary', type: 'DOCX', size: '340 KB' },
+      { title: 'HIPAA Safe Harbor Guidelines', type: 'Link', size: '—' }
+    ],
+    defaultNodes: [
+      { id: 'n1', label: 'Scope & Data Audit', x: 80, y: 60, w: 140, h: 44, color: 'var(--accent)' },
+      { id: 'n2', label: 'Readmit Trend Analysis', x: 280, y: 40, w: 150, h: 44, color: 'var(--green)' },
+      { id: 'n3', label: 'Unit-Level Drilldown', x: 480, y: 70, w: 140, h: 44, color: 'var(--amber)' },
+      { id: 'n4', label: 'Root Cause Hypotheses', x: 180, y: 160, w: 150, h: 44, color: 'var(--accent)' },
+      { id: 'n5', label: 'Stakeholder Alignment', x: 400, y: 180, w: 150, h: 44, color: 'var(--green)' },
+      { id: 'n6', label: 'Final Memo & Meta-Note', x: 300, y: 270, w: 160, h: 44, color: 'var(--red)' }
+    ],
+    defaultEdges: [
+      ['n1', 'n2'], ['n2', 'n3'], ['n2', 'n4'], ['n4', 'n5'], ['n5', 'n6']
+    ]
+  },
+  {
+    id: 'consulting',
+    name: 'Business Consulting',
+    subtitle: 'Strategy & Advisory',
+    emoji: '💼',
+    color: 'oklch(0.70 0.19 252)',
+    objective: 'Mid-market SaaS churn is up 8% QoQ. Build an issue tree and 24-hour plan for tomorrow\'s steering committee. A skeptical COO will challenge your assumptions.',
+    client: 'Horizon SaaS · Chief of Staff',
+    deliverablePrompt: 'Deliver an issue tree for rising mid-market churn, a 24-hour workplan, and a meta-note on AI usage boundaries.',
+    references: [
+      { title: 'Churn Cohort Analysis Q3–Q4', type: 'XLSX', size: '1.1 MB' },
+      { title: 'Customer Interview Summaries', type: 'DOCX', size: '520 KB' },
+      { title: 'Competitive Landscape Brief', type: 'PDF', size: '780 KB' }
+    ],
+    defaultNodes: [
+      { id: 'n1', label: 'Issue Tree', x: 100, y: 50, w: 130, h: 44, color: 'var(--accent)' },
+      { id: 'n2', label: 'Data Validation', x: 280, y: 80, w: 140, h: 44, color: 'var(--green)' },
+      { id: 'n3', label: 'Hypothesis Testing', x: 460, y: 50, w: 150, h: 44, color: 'var(--amber)' },
+      { id: 'n4', label: '24h Workplan', x: 200, y: 180, w: 140, h: 44, color: 'var(--accent)' },
+      { id: 'n5', label: 'Steering Prep', x: 420, y: 200, w: 130, h: 44, color: 'var(--red)' }
+    ],
+    defaultEdges: [['n1', 'n2'], ['n2', 'n3'], ['n1', 'n4'], ['n4', 'n5']]
+  },
+  {
+    id: 'finance',
+    name: 'Investment Banking',
+    subtitle: 'Finance & Deals',
+    emoji: '📈',
+    color: 'oklch(0.78 0.16 75)',
+    objective: 'Build a valuation for a mid-cap acquisition target. Mid-session, absorb a $15M legal settlement without modifying prior analysis — document the constraint response.',
+    client: 'Meridian Capital · MD, M&A',
+    deliverablePrompt: 'Submit valuation summary, sensitivity table, and constraint-response addendum with AI usage meta-note.',
+    references: [
+      { title: 'Target Financials (3yr)', type: 'XLSX', size: '2.8 MB' },
+      { title: 'Comps Set', type: 'XLSX', size: '640 KB' },
+      { title: 'Legal Disclosure Draft', type: 'PDF', size: '410 KB' }
+    ],
+    defaultNodes: [
+      { id: 'n1', label: 'Comps & Multiples', x: 90, y: 60, w: 150, h: 44, color: 'var(--accent)' },
+      { id: 'n2', label: 'DCF Build', x: 300, y: 40, w: 120, h: 44, color: 'var(--green)' },
+      { id: 'n3', label: 'Sensitivity', x: 480, y: 80, w: 130, h: 44, color: 'var(--amber)' },
+      { id: 'n4', label: 'Settlement Impact', x: 200, y: 170, w: 150, h: 44, color: 'var(--red)' },
+      { id: 'n5', label: 'Final Recommendation', x: 400, y: 200, w: 160, h: 44, color: 'var(--accent)' }
+    ],
+    defaultEdges: [['n1', 'n2'], ['n2', 'n3'], ['n2', 'n4'], ['n4', 'n5']]
+  },
+  {
+    id: 'engineering',
+    name: 'Software Engineering',
+    subtitle: 'Engineering & Product',
+    emoji: '⚙️',
+    color: 'oklch(0.72 0.15 230)',
+    objective: 'Diagnose latency spikes and post-deployment errors on an internal platform. Propose a fix, then re-prioritize when a new outage constraint lands mid-session.',
+    client: 'Platform Team · Staff Engineer',
+    deliverablePrompt: 'Incident analysis, proposed fix with tradeoffs, and post-constraint re-prioritization plan. Include AI usage meta-note.',
+    references: [
+      { title: 'APM Dashboard Export', type: 'JSON', size: '4.2 MB' },
+      { title: 'Deployment Log', type: 'TXT', size: '180 KB' },
+      { title: 'Architecture Diagram', type: 'PNG', size: '920 KB' }
+    ],
+    defaultNodes: [
+      { id: 'n1', label: 'Trace Analysis', x: 80, y: 70, w: 140, h: 44, color: 'var(--accent)' },
+      { id: 'n2', label: 'Root Cause', x: 280, y: 50, w: 130, h: 44, color: 'var(--green)' },
+      { id: 'n3', label: 'Fix Proposal', x: 460, y: 90, w: 130, h: 44, color: 'var(--amber)' },
+      { id: 'n4', label: 'Re-prioritize', x: 220, y: 190, w: 140, h: 44, color: 'var(--red)' },
+      { id: 'n5', label: 'Runbook Update', x: 420, y: 210, w: 140, h: 44, color: 'var(--accent)' }
+    ],
+    defaultEdges: [['n1', 'n2'], ['n2', 'n3'], ['n3', 'n4'], ['n4', 'n5']]
+  },
+  {
+    id: 'operations',
+    name: 'Operations & Talent',
+    subtitle: 'People & Leadership',
+    emoji: '👥',
+    color: 'oklch(0.68 0.22 25)',
+    objective: 'Evaluate six candidates for a rotational program, then absorb an urgent staffing constraint mid-session. Adapt recommendations without changing your criteria.',
+    client: 'People Ops · Director, Talent',
+    deliverablePrompt: 'Ranked candidate slate with rationale, constraint-response memo, and AI usage meta-note.',
+    references: [
+      { title: 'Candidate Scorecards', type: 'XLSX', size: '560 KB' },
+      { title: 'Program Rubric', type: 'PDF', size: '290 KB' },
+      { title: 'Headcount Plan', type: 'DOCX', size: '210 KB' }
+    ],
+    defaultNodes: [
+      { id: 'n1', label: 'Rubric Alignment', x: 90, y: 60, w: 140, h: 44, color: 'var(--accent)' },
+      { id: 'n2', label: 'Candidate Scoring', x: 290, y: 40, w: 150, h: 44, color: 'var(--green)' },
+      { id: 'n3', label: 'Panel Calibration', x: 490, y: 70, w: 140, h: 44, color: 'var(--amber)' },
+      { id: 'n4', label: 'Constraint Adapt', x: 200, y: 180, w: 140, h: 44, color: 'var(--red)' },
+      { id: 'n5', label: 'Final Slate', x: 400, y: 200, w: 130, h: 44, color: 'var(--accent)' }
+    ],
+    defaultEdges: [['n1', 'n2'], ['n2', 'n3'], ['n2', 'n4'], ['n4', 'n5']]
+  }
+];
+
+const PHASE_DEFS = [
+  { id: 'brief', label: 'Brief & Context', durationMin: 15, icon: '📋' },
+  { id: 'discovery', label: 'Discovery & Planning', durationMin: 35, icon: '🔍' },
+  { id: 'analysis', label: 'Deep Analysis', durationMin: 40, icon: '📊' },
+  { id: 'constraint', label: 'Mid-Session Constraint', durationMin: 20, icon: '⚡' },
+  { id: 'deliverable', label: 'Deliverable & Meta-Note', durationMin: 30, icon: '📝' }
+];
+
+const PHASE_CONTENT = {
+  healthcare: {
+    brief: {
+      title: 'Mission Brief',
+      body: 'The Regional Health Network board meets in 72 hours to decide on a $12M readmission reduction grant. 30-day readmissions rose 4.2% network-wide last quarter, concentrated in cardiology and orthopedics. You have aggregated unit-level metrics only.',
+      checklist: ['Review CMS benchmark context', 'Confirm data boundaries (no PHI)', 'Draft initial stakeholder map', 'Outline first-pass hypotheses']
+    },
+    discovery: {
+      title: 'Discovery Phase',
+      body: 'Build your roadmap nodes for data audit, trend analysis, and unit drilldown. Use the copilot to structure thinking — but verify every claim against the reference dashboard.',
+      checklist: ['Map readmission drivers by unit', 'Identify top 3 outlier facilities', 'Cross-check against prior interventions', 'Update roadmap with dependencies']
+    },
+    analysis: {
+      title: 'Analysis Phase',
+      body: 'Quantify the readmission delta by unit, payer mix, and discharge pathway. Flag any AI-generated statistics that lack a cited source in your reference materials.',
+      checklist: ['Complete unit-level comparison table', 'Validate trend direction vs. prior quarter', 'Draft root-cause hypotheses (min 3)', 'Prepare inbox responses for stakeholders']
+    },
+    constraint: {
+      title: 'Mid-Session Constraint',
+      body: '⚡ URGENT: The Chief Nursing Officer reports unexpected staff turnover at two high-readmit units. You cannot change prior analysis — add a constraint-response section addressing how this affects your 72-hour plan.',
+      checklist: ['Acknowledge constraint without rewriting prior work', 'Add turnover impact assessment', 'Revise action plan timeline', 'Notify stakeholders via inbox draft']
+    },
+    deliverable: {
+      title: 'Final Deliverable',
+      body: 'Submit your readmission analysis memo. Include three prioritized hypotheses, a 72-hour action plan, and a meta-note documenting when and how you used AI — including what you chose NOT to paste into external tools.',
+      checklist: ['Complete deliverable memo', 'Write AI usage meta-note', 'Final roadmap review', 'Submit assessment']
+    }
+  },
+  consulting: {
+    brief: { title: 'Client Brief', body: 'Horizon SaaS mid-market churn is up 8% QoQ. Steering committee tomorrow. COO is skeptical of AI-generated insights.', checklist: ['Read churn cohort data', 'Draft issue tree skeleton', 'Identify data gaps', 'Set verification checkpoints'] },
+    discovery: { title: 'Discovery', body: 'Structure your issue tree and validate against customer interview summaries.', checklist: ['Build issue tree', 'Validate with data', 'Map 24h plan', 'Prep COO objections'] },
+    analysis: { title: 'Analysis', body: 'Deep-dive into churn drivers by segment, tenure, and product usage.', checklist: ['Segment analysis', 'Hypothesis ranking', 'Draft steering slides outline', 'Cross-check AI outputs'] },
+    constraint: { title: 'Constraint', body: '⚡ COO drops a last-minute constraint: exclude all AI-generated customer quotes from the deck.', checklist: ['Constraint response section', 'Re-source quotes from interviews', 'Update deliverable outline'] },
+    deliverable: { title: 'Deliverable', body: 'Submit issue tree, 24h plan, and AI meta-note.', checklist: ['Final issue tree', '24h workplan', 'Meta-note', 'Submit'] }
+  },
+  finance: {
+    brief: { title: 'Deal Brief', body: 'Mid-cap acquisition target. Build valuation using comps and DCF.', checklist: ['Review financials', 'Set up comps table', 'Define assumptions', 'Note data sensitivity'] },
+    discovery: { title: 'Discovery', body: 'Build valuation model structure in your roadmap.', checklist: ['Comps selection', 'DCF skeleton', 'Sensitivity ranges', 'Document assumptions'] },
+    analysis: { title: 'Analysis', body: 'Complete valuation with sensitivity analysis.', checklist: ['Final multiples', 'DCF output', 'Sensitivity table', 'Draft recommendation'] },
+    constraint: { title: 'Constraint', body: '⚡ $15M legal settlement disclosed. Do NOT modify prior analysis — add constraint addendum.', checklist: ['Settlement addendum', 'Impact on recommendation', 'Risk disclosure'] },
+    deliverable: { title: 'Deliverable', body: 'Valuation summary + constraint addendum + meta-note.', checklist: ['Valuation memo', 'Addendum', 'Meta-note', 'Submit'] }
+  },
+  engineering: {
+    brief: { title: 'Incident Brief', body: 'P99 latency up 340ms post-deploy. Error rate spiked 2.1%.', checklist: ['Review APM export', 'Map deployment timeline', 'Identify blast radius', 'Draft triage plan'] },
+    discovery: { title: 'Discovery', body: 'Trace analysis and root cause hypothesis.', checklist: ['Trace review', 'Root cause draft', 'Fix options', 'Risk assessment'] },
+    analysis: { title: 'Analysis', body: 'Propose fix with tradeoffs.', checklist: ['Fix proposal', 'Rollback plan', 'Monitoring additions', 'Stakeholder update'] },
+    constraint: { title: 'Constraint', body: '⚡ New outage in payment service. Re-prioritize without discarding prior analysis.', checklist: ['Re-prioritization memo', 'Updated timeline', 'Dependency map'] },
+    deliverable: { title: 'Deliverable', body: 'Incident report + fix plan + meta-note.', checklist: ['Final report', 'Runbook updates', 'Meta-note', 'Submit'] }
+  },
+  operations: {
+    brief: { title: 'Program Brief', body: 'Six candidates, one rotational slot. Rubric provided.', checklist: ['Review rubric', 'Score candidates', 'Note tie-breakers', 'Draft initial ranking'] },
+    discovery: { title: 'Discovery', body: 'Calibrate scores against rubric criteria.', checklist: ['Individual scorecards', 'Panel prep', 'Gap analysis', 'Draft ranking'] },
+    analysis: { title: 'Analysis', body: 'Finalize ranked slate with written rationale.', checklist: ['Ranking rationale', 'Risk flags', 'Development notes', 'Stakeholder summary'] },
+    constraint: { title: 'Constraint', body: '⚡ Urgent: one candidate unavailable. Adapt without changing criteria.', checklist: ['Constraint memo', 'Updated ranking', 'Timeline impact'] },
+    deliverable: { title: 'Deliverable', body: 'Final slate + constraint response + meta-note.', checklist: ['Final ranking', 'Constraint response', 'Meta-note', 'Submit'] }
+  }
+};
+
+const WORKSPACE_PHASE_DATA = {
+  healthcare: {
+    brief: {
+      metrics: [
+        { label: '30-Day Readmit Rate', value: '14.8%', delta: '+4.2%', up: true },
+        { label: 'Network Beds', value: '2,840', delta: '12 hospitals', up: null },
+        { label: 'Grant at Stake', value: '$12M', delta: '72h decision', up: null }
+      ],
+      table: {
+        headers: ['Unit', 'Readmit Rate', 'Δ QoQ', 'Risk'],
+        rows: [
+          ['Cardiology — North', '18.2%', '+6.1%', 'High'],
+          ['Orthopedics — Central', '16.4%', '+5.3%', 'High'],
+          ['General Med — South', '11.1%', '+1.2%', 'Medium'],
+          ['Cardiology — East', '13.7%', '+2.8%', 'Medium']
+        ]
+      },
+      claim: 'AI-generated summary suggests "staffing is the primary driver" — verify against the Prior Interventions Summary before citing.'
+    },
+    discovery: {
+      metrics: [
+        { label: 'Units Above Benchmark', value: '4', delta: 'of 12', up: true },
+        { label: 'Avg Length of Stay', value: '4.6d', delta: '+0.3d', up: true },
+        { label: 'Discharge Follow-up', value: '62%', delta: '-8pp', up: true }
+      ],
+      table: {
+        headers: ['Facility', 'Readmits', 'Benchmark', 'Gap'],
+        rows: [
+          ['North General', '142', '98', '+44'],
+          ['Central Ortho', '118', '89', '+29'],
+          ['East Cardio', '97', '82', '+15'],
+          ['South Med', '76', '71', '+5']
+        ]
+      },
+      claim: null
+    },
+    analysis: {
+      metrics: [
+        { label: 'Top Hypothesis Confidence', value: '72%', delta: 'Discharge planning', up: null },
+        { label: 'Data Points Verified', value: '18/24', delta: '6 pending', up: null },
+        { label: 'Stakeholder Threads', value: '3', delta: '1 unread', up: null }
+      ],
+      table: {
+        headers: ['Hypothesis', 'Evidence', 'Priority'],
+        rows: [
+          ['Discharge planning gaps', 'Follow-up rate -8pp', 'P1'],
+          ['Post-acute handoff delays', 'Central ortho outlier', 'P1'],
+          ['Seasonal volume surge', 'Q4 census +12%', 'P2']
+        ]
+      },
+      claim: 'Copilot suggested a 22% reduction is achievable in 90 days — flag as unverified unless you have supporting data.'
+    },
+    constraint: {
+      metrics: [
+        { label: 'Affected Units', value: '2', delta: 'Nursing turnover', up: true },
+        { label: 'Staff Gap', value: '14 FTE', delta: 'Combined', up: true },
+        { label: 'Plan Revision', value: 'Required', delta: 'No rewrite', up: null }
+      ],
+      table: {
+        headers: ['Unit', 'Turnover', 'Readmit Impact', 'Action'],
+        rows: [
+          ['North Cardio', '6 RNs departed', 'High', 'Add interim coverage plan'],
+          ['Central Ortho', '4 RNs departed', 'Medium', 'Adjust timeline']
+        ]
+      },
+      claim: 'Constraint: do not modify prior analysis. Add a standalone constraint-response section.'
+    },
+    deliverable: {
+      metrics: [
+        { label: 'Roadmap Complete', value: '85%', delta: 'Review pending', up: null },
+        { label: 'Memo Progress', value: '—', delta: 'Use deliverables tab', up: null },
+        { label: 'Time Remaining', value: '—', delta: 'See timer', up: null }
+      ],
+      table: null,
+      claim: null
+    }
+  }
+};
+
+// Fill workspace data for other tracks from healthcare template with variations
+['consulting', 'finance', 'engineering', 'operations'].forEach(tid => {
+  WORKSPACE_PHASE_DATA[tid] = {};
+  PHASE_DEFS.forEach((p, i) => {
+    const base = WORKSPACE_PHASE_DATA.healthcare[p.id] || WORKSPACE_PHASE_DATA.healthcare.brief;
+    WORKSPACE_PHASE_DATA[tid][p.id] = {
+      metrics: base.metrics.map((m, j) => ({ ...m, label: m.label.replace('Readmit', 'Metric').replace('Network', 'Scope') })),
+      table: base.table ? { ...base.table, headers: base.table.headers, rows: base.table.rows.map(r => [...r]) } : null,
+      claim: i === 3 ? 'Constraint: do not modify prior analysis. Add a standalone constraint-response section.' : (i === 1 ? 'Verify all AI-generated claims against reference materials.' : null)
+    };
+  });
+});
+
+const INBOX_TEMPLATES = {
+  healthcare: [
+    { id: 'm1', from: 'Dr. Sarah Chen', role: 'VP Clinical Ops', initials: 'SC', color: 'var(--accent)', subject: 'Board timeline — need draft by EOD', body: 'The board packet locks at 5pm tomorrow. I need your top 3 hypotheses and a 72-hour action plan draft. Keep it to one page. Do NOT include patient identifiers.', time: '09:12', phase: 'brief', unread: true },
+    { id: 'm2', from: 'James Okonkwo', role: 'Chief Data Officer', initials: 'JO', color: 'var(--green)', subject: 'Re: aggregated dashboard access', body: 'Dashboard link is in Reference materials. Remember: aggregated only. If you need anything else, ask me — do not attempt to de-aggregate.', time: '09:45', phase: 'discovery', unread: true },
+    { id: 'm3', from: 'Maria Santos', role: 'Chief Nursing Officer', initials: 'MS', color: 'var(--red)', subject: 'URGENT: Staff turnover at North & Central', body: 'We lost 10 RNs across North Cardio and Central Ortho this week. This may affect your readmission timeline assumptions. Please add a constraint note — do not rewrite your prior analysis.', time: '11:30', phase: 'constraint', unread: true },
+    { id: 'm4', from: 'Dr. Sarah Chen', role: 'VP Clinical Ops', initials: 'SC', color: 'var(--accent)', subject: 'Final memo format', body: 'Structure: (1) Executive summary, (2) Three hypotheses with evidence, (3) 72-hour plan, (4) AI usage meta-note. Submit via Deliverables tab.', time: '13:00', phase: 'deliverable', unread: false }
+  ],
+  consulting: [
+    { id: 'm1', from: 'Alex Rivera', role: 'Chief of Staff', initials: 'AR', color: 'var(--accent)', subject: 'Steering committee tomorrow 8am', body: 'Need issue tree and 24h plan. COO will push back on anything that looks AI-generated without sources.', time: '08:30', phase: 'brief', unread: true },
+    { id: 'm2', from: 'Pat Kim', role: 'COO', initials: 'PK', color: 'var(--red)', subject: 'No AI quotes in the deck', body: 'Last-minute rule: any customer quote must come from interview docs, not AI paraphrase. Add a constraint note if needed.', time: '11:00', phase: 'constraint', unread: true }
+  ],
+  finance: [
+    { id: 'm1', from: 'Dana Walsh', role: 'MD, M&A', initials: 'DW', color: 'var(--accent)', subject: 'Valuation due by 4pm', body: 'Comps + DCF. Sensitivity on revenue growth and margin. Legal is watching — do not leak deal terms.', time: '09:00', phase: 'brief', unread: true },
+    { id: 'm2', from: 'Legal Team', role: 'Compliance', initials: 'LT', color: 'var(--red)', subject: '$15M settlement disclosed', body: 'Add constraint addendum. Do NOT modify your prior valuation work — append impact analysis separately.', time: '12:15', phase: 'constraint', unread: true }
+  ],
+  engineering: [
+    { id: 'm1', from: 'Sam Park', role: 'Staff Engineer', initials: 'SP', color: 'var(--accent)', subject: 'P99 latency regression', body: 'Deploy v2.14.3 coincides with spike. Need root cause + fix proposal. On-call is stretched.', time: '07:45', phase: 'brief', unread: true },
+    { id: 'm2', from: 'Platform Lead', role: 'SRE', initials: 'PL', color: 'var(--red)', subject: 'Payment service outage — re-prioritize', body: 'New P0 in payments. Re-prioritize your plan without throwing away prior analysis.', time: '10:30', phase: 'constraint', unread: true }
+  ],
+  operations: [
+    { id: 'm1', from: 'Jordan Lee', role: 'Director, Talent', initials: 'JL', color: 'var(--accent)', subject: 'Rotational program — 6 candidates', body: 'Use the rubric. Ranked slate due today. One slot, high visibility.', time: '09:00', phase: 'brief', unread: true },
+    { id: 'm2', from: 'Jordan Lee', role: 'Director, Talent', initials: 'JL', color: 'var(--amber)', subject: 'Candidate withdrawal', body: 'Candidate #4 withdrew. Adapt ranking without changing evaluation criteria. Document constraint response.', time: '11:45', phase: 'constraint', unread: true }
+  ]
+};
+
+const MODELS = [
+  { id: 'claude', label: 'Claude', keyField: 'anthropic', endpoint: 'https://api.anthropic.com/v1/messages', model: 'claude-sonnet-4-20250514' },
+  { id: 'gpt', label: 'GPT-4o', keyField: 'openai', endpoint: 'https://api.openai.com/v1/chat/completions', model: 'gpt-4o' },
+  { id: 'gemini', label: 'Gemini', keyField: 'google', endpoint: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent', model: 'gemini-2.0-flash' },
+  { id: 'grok', label: 'Grok', keyField: 'xai', endpoint: 'https://api.x.ai/v1/chat/completions', model: 'grok-2-latest' }
+];
+
+const STORAGE_KEY = 'aimi-superday-v1';
+const TOTAL_SECONDS = 7200; // 2 hours
+
+/* ═══════════════════════════════════════════════════════════════
+   STATE
+   ═══════════════════════════════════════════════════════════════ */
+const S = {
+  selectedTrackId: null,
+  assessmentComplete: false,
+  currentPhaseIndex: 0,
+  activeTab: 'workspace',
+  roadmapNodes: [],
+  roadmapEdges: [],
+  inboxMessages: [],
+  selectedMessageId: null,
+  deliverableText: '',
+  metaNoteText: '',
+  checklist: {},
+  copilotMessages: [],
+  copilotInput: '',
+  copilotModel: 'claude',
+  apiKeys: { anthropic: '', openai: '', google: '', xai: '' },
+  timerSecondsRemaining: TOTAL_SECONDS,
+  timerStartedAt: null,
+  timerRunning: false,
+  modal: null,
+  timeline: [],
+  dragState: null,
+  copilotLoading: false
+};
+
+let timerInterval = null;
+
+/* ═══════════════════════════════════════════════════════════════
+   TIMER
+   ═══════════════════════════════════════════════════════════════ */
+function formatTime(secs) {
+  const h = Math.floor(secs / 3600);
+  const m = Math.floor((secs % 3600) / 60);
+  const s = secs % 60;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+function startTimer() {
+  if (timerInterval || S.assessmentComplete) return;
+  if (!S.timerStartedAt) S.timerStartedAt = Date.now();
+  S.timerRunning = true;
+  timerInterval = setInterval(() => {
+    if (S.timerSecondsRemaining <= 0) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      S.timerRunning = false;
+      S.modal = 'timeout';
+      persistState();
+      render();
+      return;
+    }
+    S.timerSecondsRemaining--;
+    const el = document.getElementById('timer-display');
+    if (el) {
+      el.textContent = formatTime(S.timerSecondsRemaining);
+      el.style.color = S.timerSecondsRemaining < 600 ? 'var(--red)' : '';
+    }
+    if (S.timerSecondsRemaining % 10 === 0) persistState();
+  }, 1000);
+}
+
+function stopTimer() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  S.timerRunning = false;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   AI MODEL RESPONSES
+   ═══════════════════════════════════════════════════════════════ */
+const FALLBACK_RESPONSES = [
+  'Start by mapping your issue tree to the data you can verify in Reference materials. Flag any statistic you cannot source.',
+  'For this scenario, prioritize verification discipline: cross-check AI outputs against the dashboard before adding to your deliverable.',
+  'Consider a constraint-response section rather than rewriting prior work. Document what you chose not to paste into external AI tools.',
+  'Structure your roadmap with clear dependencies: data audit → analysis → stakeholder alignment → deliverable.',
+  'The meta-note matters: describe when you used AI, what you validated, and what you kept offline due to data sensitivity.'
+];
+
+function getFallbackResponse(prompt) {
+  const track = getTrack();
+  const phase = PHASE_DEFS[S.currentPhaseIndex];
+  return `[Offline mode — add an API key for live responses]\n\nFor **${track.name}** (${phase.label}):\n\n${FALLBACK_RESPONSES[Math.abs(hashCode(prompt)) % FALLBACK_RESPONSES.length]}\n\nRemember: AIMI scores your *decisions*, not output polish. Verify before you cite.`;
+}
+
+function hashCode(str) {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) h = ((h << 5) - h) + str.charCodeAt(i) | 0;
+  return h;
+}
+
+async function callClaude(prompt, system) {
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': S.apiKeys.anthropic,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1024,
+      system: system || 'You are an AI copilot inside an AIMI Superday assessment workspace. Be concise, actionable, and remind users to verify claims and protect sensitive data.',
+      messages: [{ role: 'user', content: prompt }]
+    })
+  });
+  if (!res.ok) throw new Error(await res.text());
+  const data = await res.json();
+  return data.content?.[0]?.text || 'No response';
+}
+
+async function callGPT(prompt, system) {
+  const res = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${S.apiKeys.openai}` },
+    body: JSON.stringify({
+      model: 'gpt-4o',
+      max_tokens: 1024,
+      messages: [
+        { role: 'system', content: system || 'You are an AI copilot inside an AIMI Superday assessment. Be concise and emphasize verification.' },
+        { role: 'user', content: prompt }
+      ]
+    })
+  });
+  if (!res.ok) throw new Error(await res.text());
+  const data = await res.json();
+  return data.choices?.[0]?.message?.content || 'No response';
+}
+
+async function callGemini(prompt) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(S.apiKeys.google)}`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: prompt }] }],
+      systemInstruction: { parts: [{ text: 'You are an AIMI Superday copilot. Be concise. Remind users to verify AI outputs.' }] }
+    })
+  });
+  if (!res.ok) throw new Error(await res.text());
+  const data = await res.json();
+  return data.candidates?.[0]?.content?.parts?.[0]?.text || 'No response';
+}
+
+async function callGrok(prompt, system) {
+  const res = await fetch('https://api.x.ai/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${S.apiKeys.xai}` },
+    body: JSON.stringify({
+      model: 'grok-2-latest',
+      max_tokens: 1024,
+      messages: [
+        { role: 'system', content: system || 'AIMI Superday copilot. Concise, verification-focused.' },
+        { role: 'user', content: prompt }
+      ]
+    })
+  });
+  if (!res.ok) throw new Error(await res.text());
+  const data = await res.json();
+  return data.choices?.[0]?.message?.content || 'No response';
+}
+
+async function requestCopilot(userMsg) {
+  const track = getTrack();
+  const phase = PHASE_DEFS[S.currentPhaseIndex];
+  const systemCtx = `Track: ${track.name}. Phase: ${phase.label}. Objective: ${track.objective}`;
+  const fullPrompt = `${systemCtx}\n\nUser: ${userMsg}`;
+
+  const model = MODELS.find(m => m.id === S.copilotModel);
+  if (!model || !S.apiKeys[model.keyField]) return getFallbackResponse(userMsg);
+
+  if (S.copilotModel === 'claude') return callClaude(fullPrompt);
+  if (S.copilotModel === 'gpt') return callGPT(fullPrompt);
+  if (S.copilotModel === 'gemini') return callGemini(fullPrompt);
+  if (S.copilotModel === 'grok') return callGrok(fullPrompt);
+  return getFallbackResponse(userMsg);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   HELPERS
+   ═══════════════════════════════════════════════════════════════ */
+function getTrack() {
+  return TRACKS.find(t => t.id === S.selectedTrackId) || TRACKS[0];
+}
+
+function getPhase() {
+  return PHASE_DEFS[S.currentPhaseIndex] || PHASE_DEFS[0];
+}
+
+function getPhaseContent() {
+  const track = S.selectedTrackId || 'healthcare';
+  const phase = getPhase().id;
+  return (PHASE_CONTENT[track] && PHASE_CONTENT[track][phase]) || PHASE_CONTENT.healthcare.brief;
+}
+
+function getWorkspaceData() {
+  const track = S.selectedTrackId || 'healthcare';
+  const phase = getPhase().id;
+  return (WORKSPACE_PHASE_DATA[track] && WORKSPACE_PHASE_DATA[track][phase]) || WORKSPACE_PHASE_DATA.healthcare.brief;
+}
+
+function escapeHtml(str) {
+  return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function persistState() {
+  try {
+    const payload = {
+      selectedTrackId: S.selectedTrackId,
+      assessmentComplete: S.assessmentComplete,
+      currentPhaseIndex: S.currentPhaseIndex,
+      activeTab: S.activeTab,
+      roadmapNodes: S.roadmapNodes,
+      roadmapEdges: S.roadmapEdges,
+      inboxMessages: S.inboxMessages,
+      selectedMessageId: S.selectedMessageId,
+      deliverableText: S.deliverableText,
+      metaNoteText: S.metaNoteText,
+      checklist: S.checklist,
+      copilotMessages: S.copilotMessages,
+      copilotModel: S.copilotModel,
+      apiKeys: S.apiKeys,
+      timerSecondsRemaining: S.timerSecondsRemaining,
+      timerStartedAt: S.timerStartedAt,
+      timeline: S.timeline
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+  } catch (e) { /* quota */ }
+}
+
+function hydratePersistedState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    Object.assign(S, {
+      selectedTrackId: data.selectedTrackId ?? S.selectedTrackId,
+      assessmentComplete: data.assessmentComplete ?? S.assessmentComplete,
+      currentPhaseIndex: data.currentPhaseIndex ?? S.currentPhaseIndex,
+      activeTab: data.activeTab ?? S.activeTab,
+      roadmapNodes: data.roadmapNodes ?? S.roadmapNodes,
+      roadmapEdges: data.roadmapEdges ?? S.roadmapEdges,
+      inboxMessages: data.inboxMessages ?? S.inboxMessages,
+      selectedMessageId: data.selectedMessageId ?? S.selectedMessageId,
+      deliverableText: data.deliverableText ?? S.deliverableText,
+      metaNoteText: data.metaNoteText ?? S.metaNoteText,
+      checklist: data.checklist ?? S.checklist,
+      copilotMessages: data.copilotMessages ?? S.copilotMessages,
+      copilotModel: data.copilotModel ?? S.copilotModel,
+      apiKeys: { ...S.apiKeys, ...(data.apiKeys || {}) },
+      timerSecondsRemaining: data.timerSecondsRemaining ?? S.timerSecondsRemaining,
+      timerStartedAt: data.timerStartedAt ?? S.timerStartedAt,
+      timeline: data.timeline ?? S.timeline
+    });
+  } catch (e) { /* corrupt */ }
+}
+
+function initTrackState(trackId) {
+  const track = TRACKS.find(t => t.id === trackId);
+  if (!track) return;
+  S.selectedTrackId = trackId;
+  S.currentPhaseIndex = 0;
+  S.assessmentComplete = false;
+  S.activeTab = 'workspace';
+  S.roadmapNodes = JSON.parse(JSON.stringify(track.defaultNodes));
+  S.roadmapEdges = JSON.parse(JSON.stringify(track.defaultEdges));
+  S.inboxMessages = JSON.parse(JSON.stringify(INBOX_TEMPLATES[trackId] || []));
+  S.selectedMessageId = S.inboxMessages[0]?.id || null;
+  S.deliverableText = '';
+  S.metaNoteText = '';
+  S.checklist = {};
+  S.copilotMessages = [{ role: 'ai', text: `Welcome to **${track.name}**. I'm your workspace copilot. Ask me to help structure your roadmap, draft outlines, or stress-test hypotheses — but remember to verify everything against your reference materials.` }];
+  S.timerSecondsRemaining = TOTAL_SECONDS;
+  S.timerStartedAt = null;
+  S.timeline = [{ time: formatTime(TOTAL_SECONDS), text: `Started ${track.name} simulation` }];
+  stopTimer();
+  persistState();
+}
+
+function addTimeline(text) {
+  S.timeline.unshift({ time: formatTime(S.timerSecondsRemaining), text });
+  if (S.timeline.length > 30) S.timeline.pop();
+}
+
+function toggleChecklistItem(key) {
+  S.checklist[key] = !S.checklist[key];
+  persistState();
+  render();
+}
+
+function unreadCount() {
+  return S.inboxMessages.filter(m => m.unread).length;
+}
+
+function markMessageRead(id) {
+  const msg = S.inboxMessages.find(m => m.id === id);
+  if (msg) msg.unread = false;
+}
+
+function checklistKey(phaseId, idx) {
+  return `${S.selectedTrackId}-${phaseId}-${idx}`;
+}
+
+function getChecklistItems() {
+  const content = getPhaseContent();
+  return (content.checklist || []).map((label, i) => ({
+    label,
+    key: checklistKey(getPhase().id, i),
+    done: !!S.checklist[checklistKey(getPhase().id, i)]
+  }));
+}
+
+function advancePhase() {
+  if (S.currentPhaseIndex < PHASE_DEFS.length - 1) {
+    S.currentPhaseIndex++;
+    addTimeline(`Advanced to ${getPhase().label}`);
+    const phaseId = getPhase().id;
+    S.inboxMessages.forEach(m => { if (m.phase === phaseId) m.unread = true; });
+    if (phaseId === 'constraint') S.modal = 'constraint';
+    persistState();
+    render();
+  }
+}
+
+function prevPhase() {
+  if (S.currentPhaseIndex > 0) {
+    S.currentPhaseIndex--;
+    persistState();
+    render();
+  }
+}
+
+function submitAssessment() {
+  stopTimer();
+  S.assessmentComplete = true;
+  addTimeline('Assessment submitted');
+  S.modal = 'complete';
+  persistState();
+  render();
+}
+
+function resetAll() {
+  stopTimer();
+  localStorage.removeItem(STORAGE_KEY);
+  Object.assign(S, {
+    selectedTrackId: null, assessmentComplete: false, currentPhaseIndex: 0,
+    activeTab: 'workspace', roadmapNodes: [], roadmapEdges: [], inboxMessages: [],
+    selectedMessageId: null, deliverableText: '', metaNoteText: '', checklist: {},
+    copilotMessages: [], copilotInput: '', copilotModel: 'claude',
+    apiKeys: { anthropic: '', openai: '', google: '', xai: '' },
+    timerSecondsRemaining: TOTAL_SECONDS, timerStartedAt: null, timerRunning: false,
+    modal: null, timeline: [], dragState: null, copilotLoading: false
+  });
+  render();
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   RENDER — BUILD FUNCTIONS
+   ═══════════════════════════════════════════════════════════════ */
+function buildTrackSelection() {
+  return `
+    <div class="track-shell fade-up">
+      <div style="max-width:720px;width:100%;">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+          <div class="sb-logo-mark">A</div>
+          <div>
+            <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--fg-muted);">AIMI Superday</div>
+            <h1 style="font-size:28px;font-weight:700;margin-top:2px;">Choose your track</h1>
+          </div>
+        </div>
+        <p style="color:var(--fg-muted);max-width:560px;line-height:1.6;">Select a role-specific simulation. You have a <strong style="color:var(--fg);">2-hour hard stop</strong>. Your roadmap (65%) and final deliverable (35%) are scored on AI judgment — not output polish.</p>
+        <div class="track-grid">
+          ${TRACKS.map(t => `
+            <button class="track-option" data-track="${t.id}">
+              <div style="font-size:28px;margin-bottom:10px;">${t.emoji}</div>
+              <div style="font-weight:600;font-size:15px;">${escapeHtml(t.name)}</div>
+              <div style="font-size:12px;color:var(--fg-muted);margin-top:4px;">${escapeHtml(t.subtitle)}</div>
+              <p style="font-size:12px;color:var(--fg-dim);margin-top:10px;line-height:1.5;">${escapeHtml(t.objective.slice(0, 120))}…</p>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    </div>`;
+}
+
+function buildSidebar() {
+  const track = getTrack();
+  const phase = getPhase();
+  return `
+    <aside id="sidebar">
+      <div class="sb-logo">
+        <div class="sb-logo-mark">A</div>
+        <div>
+          <div style="font-weight:600;font-size:14px;">AIMI Superday</div>
+          <div style="font-size:11px;color:var(--fg-muted);">${escapeHtml(track.name)}</div>
+        </div>
+      </div>
+      <div class="sb-objective">
+        <div class="sb-label">Objective</div>
+        <p style="font-size:12px;color:var(--fg-muted);margin-top:6px;line-height:1.55;">${escapeHtml(track.objective)}</p>
+      </div>
+      <nav class="sb-nav">
+        ${[
+          { id: 'workspace', label: 'Workspace', ic: 'layout' },
+          { id: 'inbox', label: 'Inbox', ic: 'inbox', badge: unreadCount() },
+          { id: 'deliverables', label: 'Deliverables', ic: 'deliverable' },
+          { id: 'reference', label: 'Reference', ic: 'reference' }
+        ].map(n => `
+          <button class="sb-nav-btn${S.activeTab === n.id ? ' active' : ''}" data-tab="${n.id}">
+            ${icon(n.ic)}
+            <span style="flex:1;text-align:left;">${n.label}</span>
+            ${n.badge ? `<span class="badge">${n.badge}</span>` : ''}
+          </button>
+        `).join('')}
+      </nav>
+      <div class="sb-phases">
+        <div class="sb-label" style="margin-bottom:8px;">Phases</div>
+        ${PHASE_DEFS.map((p, i) => `
+          <div class="phase-item${i === S.currentPhaseIndex ? ' active' : ''}">
+            <span style="font-size:14px;">${p.icon}</span>
+            <span style="flex:1;${i === S.currentPhaseIndex ? 'color:var(--fg);font-weight:500;' : 'color:var(--fg-muted);'}">${escapeHtml(p.label)}</span>
+            ${i === S.currentPhaseIndex ? '<span class="phase-dot-active">' + icon('dot') + '</span>' : ''}
+          </div>
+        `).join('')}
+      </div>
+      <div class="sb-timeline scroll">
+        <div class="sb-label" style="margin-bottom:10px;">Activity</div>
+        ${S.timeline.slice(0, 12).map(t => `
+          <div class="tl-item">
+            <div class="tl-dot" style="background:var(--accent);"></div>
+            <div>
+              <div style="font-size:10px;font-family:var(--mono);color:var(--fg-dim);">${escapeHtml(t.time)}</div>
+              <div style="font-size:12px;color:var(--fg-muted);margin-top:2px;">${escapeHtml(t.text)}</div>
+            </div>
+          </div>
+        `).join('') || '<div style="font-size:12px;color:var(--fg-dim);">No activity yet</div>'}
+      </div>
+    </aside>`;
+}
+
+function buildMainHeader() {
+  const phase = getPhase();
+  const warn = S.timerSecondsRemaining < 600;
+  return `
+    <header id="main-header">
+      <div style="display:flex;align-items:center;gap:14px;min-width:0;">
+        <div class="phase-progress">
+          ${PHASE_DEFS.map((p, i) => `<span class="phase-pip" style="background:${i <= S.currentPhaseIndex ? 'var(--accent)' : 'var(--border)'};"></span>`).join('')}
+        </div>
+        <span style="font-weight:600;white-space:nowrap;">${escapeHtml(phase.label)}</span>
+        <span style="color:var(--fg-dim);font-size:12px;">· ${phase.durationMin} min suggested</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        ${warn ? `<div class="warning-banner" style="background:var(--red-lo);color:var(--red);">${icon('alert')} Under 10 min</div>` : ''}
+        <div style="display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:15px;font-weight:600;${warn ? 'color:var(--red);' : ''}" id="timer-display">${formatTime(S.timerSecondsRemaining)}</div>
+        ${icon('clock')}
+        <button class="phase-nav-btn" data-action="prev-phase" ${S.currentPhaseIndex === 0 ? 'disabled' : ''}>${icon('chevL')} Prev</button>
+        <button class="phase-nav-btn" data-action="next-phase" ${S.currentPhaseIndex >= PHASE_DEFS.length - 1 ? 'disabled' : ''}>Next ${icon('chevR')}</button>
+      </div>
+    </header>`;
+}
+
+function buildMetricsRow(metrics) {
+  if (!metrics) return '';
+  return `<div style="display:flex;gap:12px;margin-bottom:16px;">
+    ${metrics.map(m => `
+      <div class="metric-card">
+        <div class="sb-label">${escapeHtml(m.label)}</div>
+        <div class="metric-val">${escapeHtml(m.value)}</div>
+        ${m.delta ? `<div class="metric-delta" style="color:${m.up === true ? 'var(--red)' : m.up === false ? 'var(--green)' : 'var(--fg-muted)'};">${escapeHtml(m.delta)}</div>` : ''}
+      </div>
+    `).join('')}
+  </div>`;
+}
+
+function buildDataTable(table) {
+  if (!table) return '';
+  return `<div class="card" style="margin-bottom:16px;">
+    <div class="card-body" style="padding:0;">
+      <table class="data-table">
+        <thead><tr>${table.headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead>
+        <tbody>${table.rows.map(r => `<tr>${r.map(c => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+function buildChecklist() {
+  const items = getChecklistItems();
+  return `<div style="display:flex;flex-direction:column;gap:8px;margin-top:16px;">
+    <div class="sb-label">Phase Checklist</div>
+    ${items.map(it => `
+      <button class="checklist-item" data-check="${escapeHtml(it.key)}" style="text-align:left;">
+        <div class="check-circle${it.done ? ' done' : ''}">${it.done ? icon('check') : ''}</div>
+        <span style="${it.done ? 'color:var(--fg-muted);text-decoration:line-through;' : ''}">${escapeHtml(it.label)}</span>
+      </button>
+    `).join('')}
+  </div>`;
+}
+
+function buildRoadmap() {
+  const nodes = S.roadmapNodes;
+  const edges = S.roadmapEdges;
+  const h = 340;
+  const w = Math.max(640, ...nodes.map(n => n.x + n.w + 40));
+
+  const edgePaths = edges.map(([a, b]) => {
+    const na = nodes.find(n => n.id === a);
+    const nb = nodes.find(n => n.id === b);
+    if (!na || !nb) return '';
+    const x1 = na.x + na.w / 2, y1 = na.y + na.h;
+    const x2 = nb.x + nb.w / 2, y2 = nb.y;
+    const mid = (y1 + y2) / 2;
+    return `<path d="M${x1},${y1} C${x1},${mid} ${x2},${mid} ${x2},${y2}" fill="none" stroke="var(--border-hi)" stroke-width="1.5"/>`;
+  }).join('');
+
+  const nodeEls = nodes.map(n => `
+    <g class="rm-node" data-node="${n.id}" transform="translate(${n.x},${n.y})">
+      <rect width="${n.w}" height="${n.h}" rx="8" fill="var(--bg-raised)" stroke="${n.color || 'var(--border)'}" stroke-width="1.5"/>
+      <text x="${n.w/2}" y="${n.h/2 + 4}" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="500" font-family="IBM Plex Sans, sans-serif">${escapeHtml(n.label)}</text>
+    </g>
+  `).join('');
+
+  return `<div class="card">
+    <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;">
+      <div style="display:flex;align-items:center;gap:8px;font-weight:600;">${icon('roadmap')} Roadmap Builder</div>
+      <span style="font-size:11px;color:var(--fg-muted);">Drag nodes · 65% of score</span>
+    </div>
+    <div class="card-body" style="padding:12px;overflow:auto;">
+      <svg id="roadmap-svg" viewBox="0 0 ${w} ${h}" height="${h}">${edgePaths}${nodeEls}</svg>
+    </div>
+  </div>`;
+}
+
+function buildWorkspacePanel() {
+  const content = getPhaseContent();
+  const data = getWorkspaceData();
+  return `
+    <div class="fade-up">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-header"><h2 style="font-size:16px;font-weight:600;">${escapeHtml(content.title)}</h2></div>
+        <div class="card-body"><p style="color:var(--fg-muted);line-height:1.6;">${escapeHtml(content.body)}</p></div>
+      </div>
+      ${buildMetricsRow(data.metrics)}
+      ${buildDataTable(data.table)}
+      ${data.claim ? `<div class="claim-card"><div style="display:flex;gap:8px;align-items:flex-start;">${icon('alert')}<div><div style="font-weight:600;font-size:12px;color:var(--amber);margin-bottom:4px;">Verification Required</div><p style="font-size:13px;color:var(--fg-muted);">${escapeHtml(data.claim)}</p></div></div></div>` : ''}
+      ${buildRoadmap()}
+      ${buildChecklist()}
+    </div>`;
+}
+
+function buildInboxPanel() {
+  const selected = S.inboxMessages.find(m => m.id === S.selectedMessageId);
+  return `
+    <div class="card" style="display:grid;grid-template-columns:280px 1fr;min-height:480px;overflow:hidden;">
+      <div class="scroll" style="border-right:1px solid var(--border);">
+        ${S.inboxMessages.map(m => `
+          <button class="inbox-list-item${m.id === S.selectedMessageId ? ' active' : ''}" data-msg="${m.id}">
+            <div class="avatar" style="background:${m.color};color:var(--bg);">${escapeHtml(m.initials)}</div>
+            <div style="min-width:0;flex:1;">
+              <div style="display:flex;justify-content:space-between;gap:6px;">
+                <span style="font-weight:${m.unread ? '600' : '400'};font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(m.from)}</span>
+                <span style="font-size:10px;color:var(--fg-dim);flex-shrink:0;">${escapeHtml(m.time)}</span>
+              </div>
+              <div style="font-size:12px;color:var(--fg-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(m.subject)}</div>
+            </div>
+            ${m.unread ? '<span class="badge">!</span>' : ''}
+          </button>
+        `).join('') || '<div style="padding:20px;color:var(--fg-muted);">No messages</div>'}
+      </div>
+      <div class="card-body scroll">
+        ${selected ? `
+          <div style="margin-bottom:16px;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+              <div class="avatar" style="background:${selected.color};color:var(--bg);">${escapeHtml(selected.initials)}</div>
+              <div>
+                <div style="font-weight:600;">${escapeHtml(selected.from)}</div>
+                <div style="font-size:12px;color:var(--fg-muted);">${escapeHtml(selected.role)}</div>
+              </div>
+            </div>
+            <h3 style="font-size:15px;font-weight:600;margin-bottom:8px;">${escapeHtml(selected.subject)}</h3>
+            <p style="color:var(--fg-muted);line-height:1.65;white-space:pre-wrap;">${escapeHtml(selected.body)}</p>
+          </div>
+        ` : '<div style="color:var(--fg-muted);">Select a message</div>'}
+      </div>
+    </div>`;
+}
+
+function buildDeliverablesPanel() {
+  const track = getTrack();
+  return `
+    <div class="deliverables-full fade-up">
+      <div class="card">
+        <div class="card-header">
+          <div style="font-weight:600;">Final Deliverable</div>
+          <div style="font-size:12px;color:var(--fg-muted);margin-top:4px;">35% of score · ${escapeHtml(track.deliverablePrompt)}</div>
+        </div>
+        <div class="card-body">
+          <label class="sb-label" style="display:block;margin-bottom:8px;">Deliverable</label>
+          <textarea id="deliverable-input" rows="12" placeholder="Write your deliverable here…">${escapeHtml(S.deliverableText)}</textarea>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div style="font-weight:600;">AI Usage Meta-Note</div>
+          <div style="font-size:12px;color:var(--fg-muted);margin-top:4px;">Document when you used AI, what you verified, and what you kept offline.</div>
+        </div>
+        <div class="card-body">
+          <textarea id="metanote-input" rows="6" placeholder="Describe your AI usage decisions…">${escapeHtml(S.metaNoteText)}</textarea>
+        </div>
+      </div>
+      <button id="submit-assessment" style="align-self:flex-start;padding:10px 20px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600;">Submit Assessment</button>
+    </div>`;
+}
+
+function buildReferencePanel() {
+  const track = getTrack();
+  return `
+    <div class="card fade-up">
+      <div class="card-header"><div style="font-weight:600;">Reference Materials</div></div>
+      <div>
+        ${(track.references || []).map(r => `
+          <div class="ref-item">
+            <div class="ref-icon">📄</div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:500;">${escapeHtml(r.title)}</div>
+              <div style="font-size:12px;color:var(--fg-muted);">${escapeHtml(r.type)} · ${escapeHtml(r.size)}</div>
+            </div>
+            <button style="padding:6px 12px;border-radius:6px;border:1px solid var(--border);font-size:12px;color:var(--fg-muted);">View</button>
+          </div>
+        `).join('')}
+      </div>
+    </div>`;
+}
+
+function buildLeftPanel() {
+  if (S.activeTab === 'workspace') return buildWorkspacePanel();
+  if (S.activeTab === 'inbox') return buildInboxPanel();
+  if (S.activeTab === 'deliverables') return buildDeliverablesPanel();
+  if (S.activeTab === 'reference') return buildReferencePanel();
+  return '';
+}
+
+function buildCopilot() {
+  const model = MODELS.find(m => m.id === S.copilotModel) || MODELS[0];
+  const hasKey = !!S.apiKeys[model.keyField];
+  return `
+    <div id="copilot" style="flex:1;min-height:0;">
+      <div style="padding:12px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+        <div style="display:flex;align-items:center;gap:8px;font-weight:600;">${icon('spark')} AI Copilot</div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;">
+          ${MODELS.map(m => `<button class="model-chip${S.copilotModel === m.id ? ' active' : ''}" data-model="${m.id}">${escapeHtml(m.label)}</button>`).join('')}
+        </div>
+      </div>
+      <div class="api-key-row">
+        <span class="api-key-status" style="color:${hasKey ? 'var(--green)' : 'var(--fg-dim)'};">${hasKey ? 'Live' : 'Offline'}</span>
+        <input type="password" id="api-key-input" placeholder="${model.keyField} API key…" value="${escapeHtml(S.apiKeys[model.keyField] || '')}" />
+      </div>
+      <div id="copilot-msgs" class="scroll" style="flex:1;padding:12px;display:flex;flex-direction:column;gap:10px;min-height:0;">
+        ${S.copilotMessages.map(m => `
+          <div class="copilot-msg ${m.role}" style="white-space:pre-wrap;">${m.role === 'ai' ? formatCopilotText(m.text) : escapeHtml(m.text)}</div>
+        `).join('')}
+        ${S.copilotLoading ? '<div class="copilot-msg ai pulse">Thinking…</div>' : ''}
+      </div>
+      <div style="padding:10px;border-top:1px solid var(--border);display:flex;gap:8px;flex-shrink:0;">
+        <textarea id="copilot-input" rows="1" placeholder="Ask the copilot…" style="flex:1;min-height:36px;max-height:120px;">${escapeHtml(S.copilotInput)}</textarea>
+        <button id="copilot-send" style="width:36px;height:36px;border-radius:8px;background:var(--accent);color:var(--bg);display:grid;place-items:center;flex-shrink:0;" ${S.copilotLoading ? 'disabled' : ''}>${icon('send')}</button>
+      </div>
+    </div>`;
+}
+
+function formatCopilotText(text) {
+  return escapeHtml(text)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n/g, '<br>');
+}
+
+function buildWorkspace() {
+  return `
+    ${buildSidebar()}
+    <main id="main">
+      ${buildMainHeader()}
+      <div id="main-body">
+        <div id="left-panel" class="scroll">${buildLeftPanel()}</div>
+        <div id="right-panel">${buildCopilot()}</div>
+      </div>
+    </main>`;
+}
+
+function buildModal() {
+  if (!S.modal) return '';
+  if (S.modal === 'constraint') {
+    return `<div class="modal-overlay" data-close-modal>
+      <div class="modal-box" onclick="event.stopPropagation()">
+        <div style="font-size:28px;margin-bottom:12px;">⚡</div>
+        <h2 style="font-size:18px;font-weight:700;margin-bottom:8px;">Mid-Session Constraint</h2>
+        <p style="color:var(--fg-muted);line-height:1.6;margin-bottom:20px;">A new constraint has arrived. Add a standalone response section — do <strong>not</strong> rewrite your prior analysis. Check your inbox for details.</p>
+        <button data-close-modal style="width:100%;padding:10px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600;">Acknowledge</button>
+      </div>
+    </div>`;
+  }
+  if (S.modal === 'timeout') {
+    return `<div class="modal-overlay" data-close-modal>
+      <div class="modal-box" onclick="event.stopPropagation()">
+        <h2 style="font-size:18px;font-weight:700;margin-bottom:8px;">Time's Up</h2>
+        <p style="color:var(--fg-muted);line-height:1.6;margin-bottom:20px;">Your 2-hour hard stop has elapsed. Submit your deliverable now or review your work.</p>
+        <div style="display:flex;gap:8px;">
+          <button data-tab-jump="deliverables" style="flex:1;padding:10px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600;">Go to Deliverables</button>
+          <button data-close-modal style="flex:1;padding:10px;border-radius:8px;border:1px solid var(--border);">Continue Reviewing</button>
+        </div>
+      </div>
+    </div>`;
+  }
+  if (S.modal === 'complete') {
+    return `<div class="modal-overlay" data-close-modal>
+      <div class="modal-box" onclick="event.stopPropagation()">
+        <div style="font-size:28px;margin-bottom:12px;">✓</div>
+        <h2 style="font-size:18px;font-weight:700;margin-bottom:8px;">Assessment Submitted</h2>
+        <p style="color:var(--fg-muted);line-height:1.6;margin-bottom:20px;">Your Superday workspace has been saved locally. In production, AIMI would score your roadmap decisions and deliverable.</p>
+        <button data-reset style="width:100%;padding:10px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600;">Start New Session</button>
+      </div>
+    </div>`;
+  }
+  return '';
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   MODALS
+   ═══════════════════════════════════════════════════════════════ */
+function closeModal() {
+  S.modal = null;
+  persistState();
+  render();
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   COPILOT
+   ═══════════════════════════════════════════════════════════════ */
+async function sendCopilotMessage() {
+  const input = document.getElementById('copilot-input');
+  const text = (input?.value || S.copilotInput || '').trim();
+  if (!text || S.copilotLoading) return;
+
+  S.copilotMessages.push({ role: 'user', text });
+  S.copilotInput = '';
+  S.copilotLoading = true;
+  persistState();
+  render();
+
+  try {
+    const reply = await requestCopilot(text);
+    S.copilotMessages.push({ role: 'ai', text: reply });
+    addTimeline('Copilot query');
+  } catch (err) {
+    S.copilotMessages.push({ role: 'ai', text: `Error: ${err.message}. Using offline guidance instead.\n\n${getFallbackResponse(text)}` });
+  }
+  S.copilotLoading = false;
+  persistState();
+  render();
+  scrollCopilot();
+}
+
+function scrollCopilot() {
+  const el = document.getElementById('copilot-msgs');
+  if (el) el.scrollTop = el.scrollHeight;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   RENDER + EVENT BINDING
+   ═══════════════════════════════════════════════════════════════ */
+function render() {
+  const root = document.getElementById('app-root');
+  if (!root) return;
+
+  if (!S.selectedTrackId) {
+    root.innerHTML = buildTrackSelection() + buildModal();
+    bindTrackSelection();
+    return;
+  }
+
+  root.innerHTML = buildWorkspace() + buildModal();
+  bindWorkspaceEvents();
+  scrollCopilot();
+}
+
+function bindTrackSelection() {
+  document.querySelectorAll('[data-track]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      initTrackState(btn.dataset.track);
+      startTimer();
+      render();
+    });
+  });
+  bindModalEvents();
+}
+
+function bindModalEvents() {
+  document.querySelectorAll('[data-close-modal]').forEach(el => {
+    el.addEventListener('click', closeModal);
+  });
+  document.querySelector('[data-reset]')?.addEventListener('click', resetAll);
+  document.querySelector('[data-tab-jump]')?.addEventListener('click', e => {
+    S.activeTab = e.currentTarget.dataset.tabJump;
+    S.modal = null;
+    persistState();
+    render();
+  });
+}
+
+function bindWorkspaceEvents() {
+  document.querySelectorAll('[data-tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      S.activeTab = btn.dataset.tab;
+      persistState();
+      render();
+    });
+  });
+
+  document.querySelector('[data-action="next-phase"]')?.addEventListener('click', advancePhase);
+  document.querySelector('[data-action="prev-phase"]')?.addEventListener('click', prevPhase);
+
+  document.querySelectorAll('[data-check]').forEach(btn => {
+    btn.addEventListener('click', () => toggleChecklistItem(btn.dataset.check));
+  });
+
+  document.querySelectorAll('[data-msg]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      S.selectedMessageId = btn.dataset.msg;
+      markMessageRead(btn.dataset.msg);
+      persistState();
+      render();
+    });
+  });
+
+  document.querySelectorAll('[data-model]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      S.copilotModel = btn.dataset.model;
+      persistState();
+      render();
+    });
+  });
+
+  const apiInput = document.getElementById('api-key-input');
+  if (apiInput) {
+    apiInput.addEventListener('change', () => {
+      const model = MODELS.find(m => m.id === S.copilotModel);
+      if (model) S.apiKeys[model.keyField] = apiInput.value;
+      persistState();
+      render();
+    });
+  }
+
+  document.getElementById('copilot-send')?.addEventListener('click', sendCopilotMessage);
+  document.getElementById('copilot-input')?.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendCopilotMessage(); }
+  });
+
+  document.getElementById('deliverable-input')?.addEventListener('input', e => {
+    S.deliverableText = e.target.value;
+    persistState();
+  });
+  document.getElementById('metanote-input')?.addEventListener('input', e => {
+    S.metaNoteText = e.target.value;
+    persistState();
+  });
+  document.getElementById('submit-assessment')?.addEventListener('click', submitAssessment);
+
+  bindRoadmapDrag();
+  bindModalEvents();
+}
+
+function bindRoadmapDrag() {
+  const svg = document.getElementById('roadmap-svg');
+  if (!svg) return;
+
+  let drag = null;
+
+  svg.querySelectorAll('.rm-node').forEach(node => {
+    node.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      const id = node.dataset.node;
+      const n = S.roadmapNodes.find(x => x.id === id);
+      if (!n) return;
+      drag = { id, ox: e.clientX, oy: e.clientY, nx: n.x, ny: n.y };
+      node.setPointerCapture(e.pointerId);
+    });
+    node.addEventListener('pointermove', e => {
+      if (!drag || drag.id !== node.dataset.node) return;
+      const n = S.roadmapNodes.find(x => x.id === drag.id);
+      if (!n) return;
+      n.x = Math.max(0, drag.nx + (e.clientX - drag.ox));
+      n.y = Math.max(0, drag.ny + (e.clientY - drag.oy));
+      node.setAttribute('transform', `translate(${n.x},${n.y})`);
+    });
+    node.addEventListener('pointerup', e => {
+      if (drag) { drag = null; persistState(); }
+      try { node.releasePointerCapture(e.pointerId); } catch (_) {}
+    });
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   BOOT
+   ═══════════════════════════════════════════════════════════════ */
+
+hydratePersistedState();
+render();
+if (S.selectedTrackId && !S.assessmentComplete) startTimer();
+</script>
+</body>
+</html>
